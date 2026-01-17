@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.Python
+.env
+env/
+venv/
+.venv/
+ENV/
+pip-wheel-metadata/

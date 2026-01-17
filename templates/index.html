@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SceneSense AI | Vision Intelligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        :root { --glass: rgba(255, 255, 255, 0.03); --border: rgba(255, 255, 255, 0.1); --accent: #3b82f6; }
+        body { background: #0b0f1a; color: #e2e8f0; font-family: 'Inter', sans-serif; min-height: 100vh; }
+        .glass-card { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 1.25rem; }
+        
+        /* Image Display Areas */
+        .img-container { 
+            width: 100%; height: 350px; border: 2px dashed #1e293b; 
+            border-radius: 1rem; display: flex; align-items: center; 
+            justify-content: center; overflow: hidden; background: #020617; position: relative;
+        }
+        .img-container img { max-width: 100%; max-height: 100%; object-fit: contain; z-index: 2; }
+        .placeholder-ui { color: #475569; text-align: center; z-index: 1; }
+        
+        /* Terminal Styling for Summary & JSON */
+        .terminal-box { 
+            background: #020617; color: #10b981; font-family: 'Fira Code', 'Courier New', monospace; 
+            border: 1px solid #1e293b; border-radius: 0 0 0.75rem 0.75rem; font-size: 0.85rem;
+            resize: none; height: 280px; padding: 15px; width: 100%; overflow-y: auto;
+        }
+        
+        .nav-tabs { border-bottom: 1px solid #1e293b; }
+        .nav-link { color: #64748b; border: none !important; margin-right: 5px; }
+        .nav-link.active { background: #1e293b !important; color: #3b82f6 !important; border-radius: 0.5rem 0.5rem 0 0; }
+
+        .btn-run { 
+            background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; 
+            font-weight: 700; transition: 0.3s; padding: 12px;
+        }
+        .btn-run:hover { transform: scale(1.01); box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+        .btn-report { border: 1px solid #3b82f6; color: #3b82f6; transition: 0.3s; }
+        .btn-report:hover { background: #3b82f6; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">Scene<span class="text-primary">Sense</span></h1>
+        <p class="text-secondary fw-light">Advanced Neural Scene Understanding & Spatial Analysis</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0 text-uppercase small fw-bold text-primary">Input Source</h5>
+                    <div>
+                        <button id="pdfBtn" class="btn btn-sm btn-report d-none me-2" onclick="generatePDF()">
+                            <i class="bi bi-file-earmark-pdf"></i> Report
+                        </button>
+                        <button class="btn btn-sm btn-link text-secondary p-0" onclick="location.reload()">Reset</button>
+                    </div>
+                </div>
+
+                <div class="img-container mb-3" id="dropZone" onclick="document.getElementById('fileInput').click()" style="cursor: pointer;">
+                    <div id="inputPlaceholder" class="placeholder-ui">
+                        <i class="bi bi-image fs-1 d-block"></i>
+                        <span class="small">Click to select image</span>
+                    </div>
+                    <img id="inputPreview" src="" class="d-none">
+                </div>
+
+                <input type="file" id="fileInput" class="d-none" accept="image/*">
+                
+                <button id="runBtn" class="btn btn-run btn-lg w-100 text-white mb-3">
+                    <span class="spinner-border spinner-border-sm d-none me-2" id="loader"></span>
+                    <i class="bi bi-play-fill" id="playIcon"></i> START ANALYSIS
+                </button>
+
+                <div class="text-center small text-secondary">
+                    <i class="bi bi-info-circle me-1"></i> Powered by YOLOv8 & Gemini
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100">
+                <h5 class="mb-3 text-uppercase small fw-bold text-primary">Analysis Results</h5>
+                
+                <div class="img-container mb-4">
+                    <div id="outputPlaceholder" class="placeholder-ui text-center">
+                        <i class="bi bi-magic fs-1 d-block opacity-25"></i>
+                        <span class="small">Visualization will render here</span>
+                    </div>
+                    <img id="outputPreview" src="" class="d-none">
+                </div>
+
+                <ul class="nav nav-tabs px-2" id="resultTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summaryView">Narrative</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="json-tab" data-bs-toggle="tab" data-bs-target="#jsonView">Raw Data</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="summaryView">
+                        <textarea id="summaryArea" class="terminal-box" readonly placeholder="Waiting for processing..."></textarea>
+                    </div>
+                    <div class="tab-pane fade" id="jsonView">
+                        <textarea id="jsonArea" class="terminal-box" readonly placeholder="JSON data will appear here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const inputPreview = document.getElementById('inputPreview');
+    const inputPlaceholder = document.getElementById('inputPlaceholder');
+    const runBtn = document.getElementById('runBtn');
+    const loader = document.getElementById('loader');
+    const playIcon = document.getElementById('playIcon');
+    const pdfBtn = document.getElementById('pdfBtn');
+    
+    const outputPreview = document.getElementById('outputPreview');
+    const outputPlaceholder = document.getElementById('outputPlaceholder');
+    const summaryArea = document.getElementById('summaryArea');
+    const jsonArea = document.getElementById('jsonArea');
+
+    // Preview selected image
+    fileInput.onchange = () => {
+        const file = fileInput.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                inputPreview.src = e.target.result;
+                inputPreview.classList.remove('d-none');
+                inputPlaceholder.classList.add('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    // Run the API Pipeline
+    runBtn.onclick = async () => {
+        if (!fileInput.files[0]) return alert("Please select an image first!");
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        // UI Loading State
+        runBtn.disabled = true;
+        loader.classList.remove('d-none');
+        playIcon.classList.add('d-none');
+        summaryArea.value = "> Connection Established...\n> Loading Neural Weights...\n> Processing Visual Layers...";
+
+        try {
+            const response = await fetch('/analyze', { method: 'POST', body: formData });
+            if (!response.ok) throw new Error("Backend connection failed.");
+            
+            const data = await response.json();
+
+            // 1. Show Processed Image
+            if (data.visualization_base64) {
+                outputPreview.src = `data:image/png;base64,${data.visualization_base64}`;
+                outputPreview.classList.remove('d-none');
+                outputPlaceholder.classList.add('d-none');
+            }
+
+            // 2. Show Summary Text
+            summaryArea.value = data.summary || "No summary available.";
+
+            // 3. Show Formatted JSON (removing base64 to keep it readable)
+            const cleanJson = {...data};
+            delete cleanJson.visualization_base64;
+            jsonArea.value = JSON.stringify(cleanJson, null, 4);
+
+            // 4. Enable PDF Report
+            pdfBtn.classList.remove('d-none');
+
+        } catch (err) {
+            summaryArea.value = `!! ERROR: ${err.message}`;
+        } finally {
+            runBtn.disabled = false;
+            loader.classList.add('d-none');
+            playIcon.classList.remove('d-none');
+        }
+    };
+
+    // PDF Generation Logic
+    async function generatePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const dateStr = new Date().toLocaleString();
+
+        // Styles
+        doc.setFillColor(11, 15, 26);
+        doc.rect(0, 0, 210, 40, 'F'); // Dark header
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(24);
+        doc.text("SceneSense Analysis Report", 20, 25);
+        
+        doc.setFontSize(10);
+        doc.text(`Timestamp: ${dateStr}`, 20, 33);
+
+        // Visual Result
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(16);
+        doc.text("Visualized Inference", 20, 55);
+        if (outputPreview.src) {
+            doc.addImage(outputPreview.src, 'PNG', 20, 60, 170, 95);
+        }
+
+        // Narrative Summary
+        doc.setFontSize(16);
+        doc.text("AI Narrative Summary", 20, 170);
+        doc.setFontSize(10);
+        const splitText = doc.splitTextToSize(summaryArea.value, 170);
+        doc.text(splitText, 20, 178);
+
+        doc.save(`SceneSense_${Date.now()}.pdf`);
+    }
+</script>
+</body>
+</html>
