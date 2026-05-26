@@ -50,33 +50,31 @@ Most AI frameworks suffer from high latency when loading weights from disk on ev
 
 ## **📂 Project Structure**
 
-Plaintext
-
 SceneSense/  
-├── app.py                     \# FastAPI server & Web UI routes  
-├── main.py                    \# CLI Entry point & local testing  
-├── .env                       \# Environment variables (API Keys)  
-├── requirements.txt           \# Version-pinned dependencies  
+├── app.py                     # FastAPI server & Web UI routes  
+├── main.py                    # CLI Entry point & local testing  
+├── .env                       # Environment variables (API Keys)  
+├── requirements.txt           # Version-pinned dependencies  
 ├── config/  
-│   └── config.py              \# Global settings (Thresholds, Paths)  
+│   └── config.py              # Global settings (Thresholds, Paths)  
 ├── pipeline/  
-│   ├── main\_workflow.py       \# Orchestrator: Links Vision → LLM → Output  
-│   └── json\_builder.py        \# Schema logic for merging multimodal outputs  
-├── vision/                    \# AI Vision Implementation Modules  
-│   ├── yolov8\_detector.py     \# Object detection logic  
-│   ├── yolo\_segmentation.py   \# Instance/Semantic segmentation  
-│   ├── scene\_classifier.py    \# ResNet environment tagging  
-│   ├── clip\_classifier.py     \# Zero-shot classification (CLIP)  
-│   ├── crowd\_analyzer.py      \# Spatial density metrics  
-│   ├── lighting\_estimator.py  \# Image luminosity analysis  
-│   └── spatial\_relations.py   \# Object proximity reasoning  
-├── llm\_utils/                 \# Generative AI Integrations  
-│   ├── gemini\_llm.py          \# Google Gemini Pro narrative generation  
-│   └── openai\_gpt.py          \# Alternative GPT-4o generator  
-├── utils/                     \# Core System Utilities  
-│   ├── model\_loader.py        \# Warm Engine: Singleton loading  
-│   └── visualizer.py          \# OpenCV drawing suite  
-└── models/                    \# Model weights (.pt, .pth)
+│   ├── main_workflow.py       # Orchestrator: Links Vision → LLM → Output  
+│   └── json_builder.py        # Schema logic for merging multimodal outputs  
+├── vision/                    # AI Vision Implementation Modules  
+│   ├── yolov8_detector.py     # Object detection logic  
+│   ├── yolo_segmentation.py   # Instance/Semantic segmentation  
+│   ├── scene_classifier.py    # ResNet environment tagging  
+│   ├── clip_classifier.py     # Zero-shot classification (CLIP)  
+│   ├── crowd_analyzer.py      # Spatial density metrics  
+│   ├── lighting_estimator.py  # Image luminosity analysis  
+│   └── spatial_relations.py   # Object proximity reasoning  
+├── llm_utils/                 # Generative AI Integrations  
+│   ├── gemini_llm.py          # Google Gemini Pro narrative generation  
+│   └── openai_gpt.py          # Alternative GPT-4o generator  
+├── utils/                     # Core System Utilities  
+│   ├── model_loader.py        # Warm Engine: Singleton loading  
+│   └── visualizer.py          # OpenCV drawing suite  
+└── models/                    # Model weights (.pt, .pth)
 
 ## ---
 
